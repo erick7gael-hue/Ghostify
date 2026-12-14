@@ -1,0 +1,50 @@
+name: Build Ghostify
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pymobiledevice3 pyinstaller
+
+      - name: Build Ghostify.exe
+        run: python build.py
+
+      - name: Check the exe starts its iPhone tools
+        shell: pwsh
+        run: |
+          foreach ($cmd in @('usbmux','remote','developer','mounter','amfi','lockdown')) {
+            $p = Start-Process dist\Ghostify.exe -ArgumentList '--pmd3',$cmd,'--help' -Wait -PassThru `
+                 -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+            Get-Content out.txt, err.txt | Select-Object -First 5
+            if ($p.ExitCode -ne 0) { Write-Error "Ghostify.exe --pmd3 $cmd failed"; exit 1 }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ghostify
+          path: dist/Ghostify.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Ghostify.exe
+          body: |
+            **Download Ghostify.exe below**, then double-click it.
+            You'll also need Apple's iPhone driver: install **Apple Devices** from the Microsoft Store.
+            See the README for first-time setup.
