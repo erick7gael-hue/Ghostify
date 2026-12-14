@@ -2,7 +2,8 @@ name: Build Ghostify
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths-ignore: ["README.md"]
   workflow_dispatch:
 
 permissions:
@@ -40,9 +41,11 @@ jobs:
           path: dist/Ghostify.exe
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Ghostify 1.0.${{ github.run_number }}
+          make_latest: true
           files: dist/Ghostify.exe
           body: |
             **Download Ghostify.exe below**, then double-click it.

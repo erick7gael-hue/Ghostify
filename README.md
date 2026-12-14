@@ -51,6 +51,6 @@ pip install pymobiledevice3 pyinstaller
 python build.py
 ```
 
-The exe is built automatically by GitHub Actions for every `v*` tag and attached to the release.
+Every push to `main` builds the exe with GitHub Actions and publishes it as the latest release.
 
 Built on [pymobiledevice3](https://github.com/doronz88/pymobiledevice3). Place search by [OpenStreetMap Nominatim](https://nominatim.org/).
